@@ -1,0 +1,22 @@
+{
+  "name": "gogogunshot",
+  "version": "1.0.0",
+  "description": "Riviera Waterfront 3D Tactical FPS WebApp with QR Smartphone Two-Handed Gyro Gun Controller & 8-Player P2P Arena",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "threejs",
+    "fps-game",
+    "gyroscope",
+    "lightgun",
+    "motion-controller",
+    "webrtc",
+    "peerjs",
+    "qrcode",
+    "webapp"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,10 @@
+{
+  "name": "GOGO GUNSHOT — 스마트폰 자이로 총기 3D FPS",
+  "short_name": "GOGO GUNSHOT",
+  "description": "스마트폰을 두 손으로 총처럼 잡고 조준·발사하는 3D 택티컬 FPS 웹앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070b13",
+  "theme_color": "#070b13"
+}

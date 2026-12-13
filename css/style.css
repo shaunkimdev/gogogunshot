@@ -1,0 +1,421 @@
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #070b13;
+  color: #f8fafc;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  touch-action: manipulation;
+}
+
+.font-mono-race {
+  font-family: 'Orbitron', 'Inter', monospace;
+}
+
+#game-canvas-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  cursor: crosshair;
+}
+
+#game-canvas-wrap.showroom-cursor {
+  cursor: grab;
+}
+
+#game-canvas-wrap.showroom-cursor:active {
+  cursor: grabbing;
+}
+
+#game-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Riviera Golden-Hour & Obsidian Frosted Glass Panels (GOGO Series Design System) */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(10, 15, 26, 0.80) 0%, rgba(15, 22, 36, 0.72) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+}
+
+.glass-panel-strong {
+  background: linear-gradient(160deg, rgba(9, 13, 23, 0.90) 0%, rgba(13, 19, 32, 0.86) 100%);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(251, 191, 36, 0.20);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glass-checkpoint {
+  background: linear-gradient(180deg, rgba(8, 15, 28, 0.86) 0%, rgba(12, 24, 38, 0.78) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(34, 211, 238, 0.32);
+  box-shadow: 0 10px 32px rgba(6, 182, 212, 0.16);
+}
+
+.speed-vignette {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  background: radial-gradient(circle at center, transparent 58%, rgba(4, 8, 16, 0.74) 100%);
+  opacity: 0.24;
+  transition: opacity 0.14s ease;
+}
+
+.muzzle-flash-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: radial-gradient(circle at 56% 62%, rgba(251, 191, 36, 0.22) 0%, rgba(34, 211, 238, 0.08) 42%, transparent 72%);
+  opacity: 0;
+  transition: opacity 0.06s ease-out;
+}
+
+.damage-flash {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: radial-gradient(circle at center, transparent 42%, rgba(239, 68, 68, 0.52) 100%);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+/* Dynamic FPS Reticle & Hitmarker */
+.crosshair-wrap {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 14;
+  pointer-events: none;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.15s ease;
+}
+
+.crosshair-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.07s ease-out, border-color 0.1s ease;
+}
+
+.crosshair-wrap.locked .crosshair-ring {
+  border-color: rgba(34, 211, 238, 0.92);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+}
+
+.crosshair-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fbbf24;
+  box-shadow: 0 0 8px #f59e0b, 0 0 2px #000000;
+}
+
+.crosshair-wrap.locked .crosshair-dot {
+  background: #22d3ee;
+  box-shadow: 0 0 10px #22d3ee;
+}
+
+.ch-tick {
+  position: absolute;
+  background: rgba(248, 250, 252, 0.88);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.75);
+  border-radius: 2px;
+  transition: transform 0.07s ease-out, background 0.1s ease;
+}
+.crosshair-wrap.locked .ch-tick {
+  background: #22d3ee;
+}
+.ch-top { width: 2px; height: 9px; top: 6px; left: 31px; }
+.ch-bottom { width: 2px; height: 9px; bottom: 6px; left: 31px; }
+.ch-left { width: 9px; height: 2px; left: 6px; top: 31px; }
+.ch-right { width: 9px; height: 2px; right: 6px; top: 31px; }
+
+.hitmarker {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.08s ease-out, transform 0.08s ease-out;
+}
+.hitmarker.active {
+  opacity: 1;
+  transform: scale(1.05);
+}
+.hitmarker line {
+  stroke: #ffffff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.hitmarker.critical line {
+  stroke: #fbbf24;
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 6px #f59e0b);
+}
+
+/* Barrel Heat / Tactical Status LEDs */
+.shift-led {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.11);
+  transition: background 0.05s, box-shadow 0.05s;
+}
+.shift-led.on-g {
+  background: #22d3ee;
+  box-shadow: 0 0 8px #22d3ee;
+}
+.shift-led.on-y {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+}
+.shift-led.on-r {
+  background: #ef4444;
+  box-shadow: 0 0 10px #ef4444;
+}
+.shift-led.on-b {
+  background: #38bdf8;
+  box-shadow: 0 0 12px #38bdf8;
+}
+
+/* Tactical Starting Lights */
+.start-light-pod {
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  background: #171d29;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  transition: background 0.08s, box-shadow 0.08s;
+}
+.start-light-pod.red {
+  background: #ef4444;
+  box-shadow: 0 0 20px #ef4444, inset 0 0 7px #fecaca;
+}
+.start-light-pod.green {
+  background: #10b981;
+  box-shadow: 0 0 24px #10b981, inset 0 0 7px #bbf7d0;
+}
+
+/* Hero Weapon Showroom Cards */
+.car-card {
+  background: rgba(17, 23, 36, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+.car-card:hover {
+  background: rgba(26, 35, 52, 0.88);
+  border-color: rgba(251, 191, 36, 0.35);
+  transform: translateY(-1px);
+}
+.car-card.selected {
+  background: linear-gradient(135deg, rgba(28, 36, 56, 0.96) 0%, rgba(18, 25, 40, 0.96) 100%);
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.45), 0 10px 26px rgba(245, 158, 11, 0.16);
+}
+
+/* Metallic Paint Swatch Buttons */
+.paint-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.42), 0 3px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  cursor: pointer;
+}
+.paint-swatch:hover {
+  transform: scale(1.12);
+  border-color: rgba(255, 255, 255, 0.7);
+}
+.paint-swatch.active {
+  transform: scale(1.16);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #f59e0b, inset 0 2px 5px rgba(255, 255, 255, 0.5);
+}
+
+/* Mode Toggle Buttons */
+.mode-pill {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: #94a3b8;
+  transition: all 0.15s ease;
+}
+.mode-pill.active {
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(245, 158, 11, 0.20));
+  border-color: rgba(34, 211, 238, 0.65);
+  color: #f8fafc;
+  box-shadow: 0 0 16px rgba(6, 182, 212, 0.18);
+}
+
+/* Custom Scrollbar inside Armory Dock */
+.showroom-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.showroom-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.showroom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+/* QR container */
+#qr-container img,
+#qr-container canvas {
+  margin: 0 auto;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.pulse-dot {
+  animation: pulseDot 1.6s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.82); }
+}
+
+/* Smartphone Gun Controller Upper Thumb Movement Pads (Forward / Backward) */
+.pedal-btn {
+  touch-action: none;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.07s ease, box-shadow 0.09s ease, border-color 0.09s ease;
+}
+
+.pedal-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.045) 0px,
+    rgba(255, 255, 255, 0.045) 2px,
+    transparent 2px,
+    transparent 12px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pedal-btn.pressed {
+  transform: scale(0.965);
+}
+
+.pedal-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0%;
+  transition: height 0.06s linear;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pedal-brake {
+  background: linear-gradient(180deg, rgba(153, 27, 27, 0.78) 0%, rgba(69, 10, 10, 0.95) 100%);
+  border: 2px solid rgba(248, 113, 113, 0.48);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+.pedal-brake .pedal-fill {
+  background: linear-gradient(0deg, rgba(239, 68, 68, 0.68), rgba(248, 113, 113, 0.38));
+}
+.pedal-brake.pressed {
+  border-color: #fca5a5;
+  box-shadow: 0 0 36px rgba(239, 68, 68, 0.70), inset 0 0 22px rgba(255, 255, 255, 0.20);
+}
+.pedal-brake.pressed .pedal-fill {
+  height: 100%;
+}
+
+.pedal-accel {
+  background: linear-gradient(180deg, rgba(13, 148, 136, 0.82) 0%, rgba(6, 78, 59, 0.95) 100%);
+  border: 2px solid rgba(45, 212, 191, 0.52);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+}
+.pedal-accel .pedal-fill {
+  background: linear-gradient(0deg, rgba(20, 184, 166, 0.72), rgba(45, 212, 191, 0.42));
+}
+.pedal-accel.pressed {
+  border-color: #5eead4;
+  box-shadow: 0 0 36px rgba(20, 184, 166, 0.72), inset 0 0 22px rgba(255, 255, 255, 0.20);
+}
+.pedal-accel.pressed .pedal-fill {
+  height: 100%;
+}
+
+.pedal-nitro {
+  touch-action: none;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.86), rgba(15, 23, 42, 0.95));
+  border: 1.5px solid rgba(251, 191, 36, 0.58);
+  transition: transform 0.07s ease, box-shadow 0.08s ease;
+}
+.pedal-nitro.pressed,
+.pedal-nitro.firing {
+  transform: scale(0.95);
+  box-shadow: 0 0 32px rgba(245, 158, 11, 0.90), inset 0 0 18px rgba(255, 255, 255, 0.28);
+}
+
+.carbon-bg {
+  background-color: #070a12;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12), transparent 52%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 2px,
+      transparent 2px,
+      transparent 6px
+    );
+}
+
+/* Muzzle Flash Top Strip on Smartphone Gun Controller */
+.muzzle-strip {
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.92));
+  border-bottom: 1.5px solid rgba(251, 191, 36, 0.35);
+  transition: background 0.06s ease, box-shadow 0.06s ease, border-color 0.06s ease;
+}
+.muzzle-strip.flash {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.45), rgba(253, 224, 71, 0.95), rgba(34, 211, 238, 0.55));
+  border-bottom-color: #fde047;
+  box-shadow: 0 6px 34px rgba(251, 191, 36, 0.85);
+}
+
+#ctrl-gun-svg {
+  will-change: transform;
+  transform-origin: 50% 72%;
+  transition: transform 0.06s ease-out;
+}
+#ctrl-gun-svg.recoil {
+  transform: translateY(10px) scale(1.03);
+}
